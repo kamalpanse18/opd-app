@@ -1,0 +1,166 @@
+# OPD Management System
+
+A Flask-based web application for managing Out-Patient Department (OPD) workflows including patients, appointments, and consultations.
+
+---
+
+## Tech Stack
+
+- **Backend:** Python 3.9+, Flask, SQLAlchemy
+- **Database:** MySQL / MariaDB
+- **Frontend:** Jinja2 + Bootstrap 5 (server-rendered)
+- **Server:** Waitress (WSGI — Windows compatible)
+
+---
+
+## Table Relationships
+
+```
+patients
+   └── appointments  (patient_id → patients.id)
+           └── consultations  (appointment_id → appointments.id, patient_id → patients.id)
+```
+
+---
+
+## Status & Workflow Rules
+
+### Patient
+
+| Status   | Meaning                         |
+| -------- | ------------------------------- |
+| Active   | Can book appointments           |
+| Inactive | Blocked from any further action |
+
+### Appointment
+
+| Status    | Transition Rules                                      |
+| --------- | ----------------------------------------------------- |
+| Scheduled | Default on creation                                   |
+| Completed | Auto-set when linked consultation is marked Completed |
+| Cancelled | Manually triggered; only from Scheduled               |
+
+### Consultation
+
+| Status    | Rules                                                   |
+| --------- | ------------------------------------------------------- |
+| Draft     | Default on creation; appointment must be Scheduled      |
+| Completed | Manual action; triggers appointment → Completed as well |
+
+**Extra rules:**
+
+- Appointment cannot be in the past
+- Only Active patients can be booked
+- Only one consultation per appointment
+- Only Draft consultations can be marked Completed
+
+---
+
+## Application Flow
+
+```
+1. Register a Patient (Active status)
+2. Book an Appointment for that patient (future date only)
+3. On the appointment day, start a Consultation
+4. Fill vitals (Blood Pressure, Temperature) and notes → Saved as Draft
+5. Mark Consultation as Completed → Appointment auto-updates to Completed
+6. View all completed consultations per patient
+```
+
+---
+
+## How to Run Locally
+
+### 1. Clone / Open in VS Code
+
+```bash
+cd opd_app
+```
+
+### 2. Create Virtual Environment
+
+```bash
+python -m venv venv
+
+# Activate (Windows)
+venv\Scripts\activate
+
+# Activate (Mac/Linux)
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Setup MySQL Database
+
+Open MySQL and run:
+
+```sql
+CREATE DATABASE opd_db;
+```
+
+### 5. Configure Environment Variables
+
+Edit the `.env` file with your database credentials:
+
+```
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_password
+DB_NAME=opd_db
+SECRET_KEY=your-secret-key
+```
+
+### 6. Initialize Database Tables
+
+```bash
+flask --app app init-db
+```
+
+### 7. Run with Flask (Development)
+
+```bash
+flask --app app run --debug
+```
+
+Visit: http://127.0.0.1:5000
+
+### 8. Run with Waitress (Production - Windows WSGI Server)
+
+Gunicorn does not support Windows. Use **Waitress** instead, which is a production-grade WSGI-compatible server that works on Windows.
+
+First install Waitress:
+
+```bash
+pip install waitress
+```
+
+Then run the app:
+
+```bash
+waitress-serve --port=8000 app:app
+```
+
+## Visit: http://127.0.0.1:8000
+
+## Routes Reference
+
+| Method | Route                               | Description                     |
+| ------ | ----------------------------------- | ------------------------------- |
+| GET    | /patients                           | List all patients (with search) |
+| GET    | /patients/create                    | New patient form                |
+| POST   | /patients/create                    | Submit new patient              |
+| GET    | /patients/<id>/consultations        | View patient's consultations    |
+| GET    | /appointments/today                 | Today's appointments list       |
+| GET    | /appointments/create                | Appointment booking form        |
+| POST   | /appointments/create                | Submit new appointment          |
+| POST   | /appointments/<id>/cancel           | Cancel an appointment           |
+| GET    | /consultations/new/<appointment_id> | New consultation form           |
+| POST   | /consultations/new/<appointment_id> | Submit consultation (Draft)     |
+| GET    | /consultations/<id>                 | View consultation               |
+| POST   | /consultations/complete/<id>        | Mark consultation as Completed  |

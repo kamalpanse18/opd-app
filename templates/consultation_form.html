@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+
+    <!-- Patient & Appointment Info -->
+    <div class="card mb-4">
+      <div class="card-header bg-info text-white">
+        <i class="bi bi-info-circle-fill"></i> Appointment Details
+      </div>
+      <div class="card-body row">
+        <div class="col-md-6">
+          <p class="mb-1"><strong>Patient:</strong> {{ appointment.patient.name }}</p>
+          <p class="mb-1"><strong>Age / Gender:</strong> {{ appointment.patient.age }} / {{ appointment.patient.gender }}</p>
+          <p class="mb-0"><strong>Phone:</strong> {{ appointment.patient.phone }}</p>
+        </div>
+        <div class="col-md-6">
+          <p class="mb-1"><strong>Doctor:</strong> Dr. {{ appointment.doctor_name }}</p>
+          <p class="mb-1"><strong>Scheduled:</strong> {{ appointment.appointment_datetime.strftime('%d %b %Y, %I:%M %p') }}</p>
+          <p class="mb-0">
+            <strong>Status:</strong>
+            <span class="badge bg-primary">{{ appointment.status }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Consultation Form -->
+    <div class="card">
+      <div class="card-header bg-success text-white">
+        <i class="bi bi-clipboard2-pulse-fill"></i> New Consultation
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('new_consultation', appointment_id=appointment.id) }}">
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Blood Pressure (vitals_1) <span class="text-danger">*</span></label>
+              <input type="text" name="blood_pressure" class="form-control" placeholder="e.g. 120/80 mmHg" required/>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Temperature (vitals_2) <span class="text-danger">*</span></label>
+              <input type="text" name="temperature" class="form-control" placeholder="e.g. 98.6°F" required/>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">Doctor's Notes</label>
+            <textarea name="notes" class="form-control" rows="4" placeholder="Symptoms, diagnosis, prescription..."></textarea>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Save as Draft</button>
+            <a href="{{ url_for('today_appointments') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

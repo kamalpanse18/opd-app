@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4><i class="bi bi-clipboard2-pulse-fill"></i> Consultation Details</h4>
+      <span class="badge fs-6 {% if consultation.status == 'Completed' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+        {{ consultation.status }}
+      </span>
+    </div>
+
+    <!-- Patient Info -->
+    <div class="card mb-3">
+      <div class="card-header bg-secondary text-white">Patient & Appointment Info</div>
+      <div class="card-body row">
+        <div class="col-md-6">
+          <p class="mb-1"><strong>Patient:</strong> {{ consultation.patient.name }}</p>
+          <p class="mb-1"><strong>Age / Gender:</strong> {{ consultation.patient.age }} / {{ consultation.patient.gender }}</p>
+          <p class="mb-0"><strong>Phone:</strong> {{ consultation.patient.phone }}</p>
+        </div>
+        <div class="col-md-6">
+          <p class="mb-1"><strong>Doctor:</strong> Dr. {{ consultation.appointment.doctor_name }}</p>
+          <p class="mb-1"><strong>Appointment:</strong> {{ consultation.appointment.appointment_datetime.strftime('%d %b %Y, %I:%M %p') }}</p>
+          <p class="mb-0">
+            <strong>Appointment Status:</strong>
+            {% if consultation.appointment.status == "Completed" %}
+              <span class="badge bg-success">Completed</span>
+            {% elif consultation.appointment.status == "Scheduled" %}
+              <span class="badge bg-primary">Scheduled</span>
+            {% else %}
+              <span class="badge bg-danger">Cancelled</span>
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vitals & Notes -->
+    <div class="card mb-3">
+      <div class="card-header bg-info text-white">Vitals & Notes</div>
+      <div class="card-body">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="fw-semibold text-muted small">BLOOD PRESSURE</label>
+            <p class="fs-5">{{ consultation.blood_pressure or '—' }}</p>
+          </div>
+          <div class="col-md-6">
+            <label class="fw-semibold text-muted small">TEMPERATURE</label>
+            <p class="fs-5">{{ consultation.temperature or '—' }}</p>
+          </div>
+        </div>
+        <label class="fw-semibold text-muted small">DOCTOR'S NOTES</label>
+        <p>{{ consultation.notes or 'No notes provided.' }}</p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-2">
+      {% if consultation.status == "Draft" %}
+        <form method="POST" action="{{ url_for('complete_consultation', consultation_id=consultation.id) }}">
+          <button type="submit" class="btn btn-success"
+            onclick="return confirm('Mark this consultation as Completed? This will also update the appointment status.')">
+            <i class="bi bi-check-circle-fill"></i> Mark as Completed
+          </button>
+        </form>
+      {% endif %}
+      <a href="{{ url_for('patient_consultations', patient_id=consultation.patient_id) }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> All Consultations for this Patient
+      </a>
+      <a href="{{ url_for('today_appointments') }}" class="btn btn-outline-primary">
+        <i class="bi bi-calendar-check"></i> Back to Appointments
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
